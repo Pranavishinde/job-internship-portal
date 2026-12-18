@@ -1,0 +1,7 @@
+flowchart LR
+  Browser[Static browser pages] -->|HTTP JSON| Express[Node.js and Express]
+  Express -->|Mongoose| Mongo[(MongoDB)]
+  Express -->|Optional| Gemini[Google Gemini API]
+  Express --> Assistant[Local FAQ and career assistant modules]
+  Assistant --> Express
+  Gemini --> Express

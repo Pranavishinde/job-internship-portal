@@ -1,0 +1,30 @@
+erDiagram
+  USER ||--o| PROFILE : references
+  USER ||--o{ APPLICATION : email_association
+  JOB ||--o{ APPLICATION : postId_string
+  INTERNSHIP ||--o{ APPLICATION : postId_string
+  USER ||--o{ CHAT : not_linked
+  USER {
+    ObjectId _id
+    string username
+    string email
+    string password
+    string role
+    object studentDetails
+    object companyDetails
+    array favorites
+  }
+  PROFILE {
+    ObjectId userId
+    string name
+    string location
+    string education
+    string skills
+  }
+  APPLICATION {
+    string studentEmail
+    string companyEmail
+    string postId
+    string postType
+    date dateApplied
+  }

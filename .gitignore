@@ -1,0 +1,40 @@
+# Secrets and local environment configuration
+**/.env
+**/.env.*
+!**/.env.example
+
+# Node.js dependencies and logs
+**/node_modules/
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/pnpm-debug.log*
+*.log
+
+# Local databases, caches, and generated output
+*.sqlite
+*.sqlite3
+*.db
+*.mdb
+**/.cache/
+**/cache/
+**/coverage/
+**/dist/
+**/build/
+**/tmp/
+**/temp/
+**/__pycache__/
+**/*.py[cod]
+
+# Local editor configuration and project scratch files
+/.vscode/
+/TODO.md
+/backend/models.json
+/backend/console.log*
+/backend/[{]
+/frontend/nodejs
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini

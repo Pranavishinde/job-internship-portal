@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="chatbot-widget.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        body {
+            background: #f4f6f9;
+            color: #333;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0073e6;
+            padding: 1rem 2rem;
+            color: #fff;
+        }
+        
+        nav h1 {
+            font-size: 1.8rem;
+        }
+        
+        nav .logout {
+            background: #ff4b5c;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        nav .logout:hover {
+            background: #ff1f3a;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 90vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #1f2937;
+            color: #fff;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar img {
+            border-radius: 50%;
+            width: 100px;
+            margin: 0 auto 1rem auto;
+            display: block;
+        }
+        
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar a {
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 5px;
+            display: block;
+            color: #fff;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        
+        .sidebar a:hover {
+            background: #3b82f6;
+        }
+        
+        .main {
+            flex: 1;
+            padding: 2rem;
+            background: linear-gradient(180deg, #f4f6f9, #e8ebf1);
+            border-radius: 10px;
+            overflow: auto;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+        
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: 0.3s;
+            position: relative;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .card-body {
+            padding: 1rem;
+        }
+        
+        .card-body h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #0073e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-body p {
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-body button {
+            background: #0073e6;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: 0.3s;
+            margin-right: 0.5rem;
+            cursor: pointer;
+        }
+        
+        .card-body button:hover {
+            background: #005bb5;
+        }
+        
+        .badge-new {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #ff4b5c;
+            color: #fff;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 3px;
+        }
+        
+        .badge-paid {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #28a745;
+            color: #fff;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 3px;
+        }
+        
+        .badge-unpaid {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #6c757d;
+            color: #fff;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 3px;
+        }
+        
+        .comments {
+            margin-top: 0.5rem;
+            border-top: 1px solid #eee;
+            padding-top: 0.5rem;
+        }
+        
+        #profile input[type="text"],
+        #profile input[type="email"],
+        #profile input[type="file"] {
+            width: 100%;
+            padding: 0.6rem;
+            margin-bottom: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        
+        #profile button {
+            background: #3b82f6;
+            border: none;
+            padding: 0.6rem 1rem;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        #profile button:hover {
+            background: #2563eb;
+        }
+        
+        .contact-section {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #e2f3ff;
+            border-radius: 8px;
+        }
+
+        .section-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-ai-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 0.65rem 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            color: #fff;
+        }
+
+        .section-ai-btn:hover {
+            opacity: 0.95;
+        }
+        
+        #filterInputs input {
+            margin-right: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .resume-builder-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 0.9fr) minmax(320px, 1.1fr);
+            gap: 1.2rem;
+            align-items: start;
+        }
+
+        .resume-panel {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+            padding: 1rem;
+        }
+
+        .resume-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.8rem;
+        }
+
+        .resume-form-grid label {
+            color: #334155;
+            display: flex;
+            flex-direction: column;
+            font-size: 0.9rem;
+            font-weight: 600;
+            gap: 0.35rem;
+        }
+
+        .resume-form-grid input,
+        .resume-form-grid select,
+        .resume-form-grid textarea {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0.65rem;
+            font: inherit;
+            min-width: 0;
+        }
+
+        .resume-form-grid textarea {
+            min-height: 84px;
+            resize: vertical;
+        }
+
+        .resume-full {
+            grid-column: 1 / -1;
+        }
+
+        .resume-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            margin-top: 1rem;
+        }
+
+        .resume-actions button,
+        .resume-template-options button {
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            padding: 0.7rem 1rem;
+        }
+
+        .resume-primary-btn {
+            background: #0f766e;
+            color: #fff;
+        }
+
+        .resume-secondary-btn {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .resume-template-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin: 0.8rem 0 1rem;
+        }
+
+        .resume-template-options button {
+            background: #eef2ff;
+            color: #3730a3;
+        }
+
+        .resume-template-options button.active {
+            background: #3730a3;
+            color: #fff;
+        }
+
+        .resume-score-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .resume-score-meter {
+            background: #e2e8f0;
+            border-radius: 999px;
+            height: 10px;
+            margin: 0.7rem 0 0.45rem;
+            overflow: hidden;
+        }
+
+        .resume-score-meter div {
+            background: #0f766e;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .resume-tips {
+            color: #475569;
+            font-size: 0.9rem;
+            margin-left: 1rem;
+        }
+
+        .resume-preview-sheet {
+            background: #fff;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+            color: #111827;
+            min-height: 720px;
+            overflow: hidden;
+        }
+
+        .resume-preview-sheet h1,
+        .resume-preview-sheet h2,
+        .resume-preview-sheet h3,
+        .resume-preview-sheet p {
+            margin: 0;
+        }
+
+        .resume-preview-sheet ul {
+            margin: 0.45rem 0 0 1.1rem;
+            padding: 0;
+        }
+
+        .resume-preview-sheet li {
+            margin-bottom: 0.25rem;
+        }
+
+        .resume-modern .resume-head {
+            background: #0f766e;
+            color: #fff;
+            padding: 1.4rem;
+        }
+
+        .resume-classic .resume-head {
+            border-bottom: 3px solid #111827;
+            padding: 1.4rem 1.4rem 0.9rem;
+        }
+
+        .resume-compact .resume-head {
+            background: #111827;
+            color: #fff;
+            padding: 1rem 1.25rem;
+        }
+
+        .resume-head h1 {
+            font-size: 1.8rem;
+            letter-spacing: 0;
+            margin-bottom: 0.35rem;
+        }
+
+        .resume-contact-line {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .resume-body {
+            display: grid;
+            gap: 1rem;
+            padding: 1.3rem;
+        }
+
+        .resume-modern .resume-body {
+            grid-template-columns: 0.8fr 1.2fr;
+        }
+
+        .resume-section-block h3 {
+            color: #0f766e;
+            font-size: 0.95rem;
+            margin-bottom: 0.45rem;
+            text-transform: uppercase;
+        }
+
+        .resume-classic .resume-section-block h3 {
+            color: #111827;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 0.25rem;
+        }
+
+        .resume-pill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .resume-pill-list span {
+            background: #e0f2fe;
+            border-radius: 999px;
+            color: #075985;
+            font-size: 0.82rem;
+            padding: 0.3rem 0.55rem;
+        }
+
+        .skill-gap-box {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-radius: 8px;
+            color: #7c2d12;
+            margin-top: 1rem;
+            padding: 0.85rem;
+        }
+        
+        @media(max-width:768px) {
+            .container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+            }
+            .sidebar h2 {
+                display: none;
+            }
+            .sidebar a {
+                margin: 0 0.5rem;
+                white-space: nowrap;
+            }
+            .resume-builder-grid,
+            .resume-modern .resume-body,
+            .resume-form-grid {
+                grid-template-columns: 1fr;
+            }
+            .resume-full {
+                grid-column: auto;
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #resumePreviewSheet,
+            #resumePreviewSheet * {
+                visibility: visible;
+            }
+            #resumePreviewSheet {
+                border: none;
+                box-shadow: none;
+                left: 0;
+                min-height: auto;
+                position: absolute;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <h1>Student Dashboard</h1>
+        <div class="logout" onclick="logout()">Logout</div>
+    </nav>
+
+    <div class="container">
+        <div class="sidebar">
+            <img id="profilePhoto" src="https://via.placeholder.com/100" alt="Profile Photo">
+            <h2>My Profile</h2>
+            <a href="#" onclick="showSection('profile')">Profile</a>
+            <a href="#" onclick="showSection('resumeBuilder')">Resume Builder</a>
+            <a href="#" onclick="showSection('recommendations')">Recommendations</a>
+            <a href="#" onclick="showSection('internships')">Internships</a>
+            <a href="#" onclick="showSection('jobs')">Jobs</a>
+            <a href="#" onclick="showSection('favorites')">Favorites</a>
+            <a href="#" onclick="showSection('contact')">Contact/Help</a>
+        </div>
+
+        <div class="main">
+            <div id="profile" class="section active">
+                <div class="section-title-row">
+                    <h2>My Profile</h2>
+                </div>
+                <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+                    <div style="flex:1;background:#fff;padding:1rem;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+                        <strong>Profile Strength</strong>
+                        <div style="background:#e5e7eb;border-radius:5px;height:10px;margin-top:5px;">
+                            <div id="profileProgress" style="height:10px;width:0%;background:#3b82f6;border-radius:5px;"></div>
+                        </div>
+                        <small id="profileProgressText">0/7 fields (0%)</small>
+                    </div>
+
+                    <div style="flex:1;background:#fff;padding:1rem;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+                        <strong>Favorites</strong>
+                        <p id="favoriteCount">0 Saved opportunities</p>
+                    </div>
+
+                    <div style="flex:1;background:#fff;padding:1rem;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+                        <strong>Applications</strong>
+                        <p>0 Status tracked</p>
+                    </div>
+                </div>
+
+                <div style="background:#fff;padding:1rem;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+                    <h3>Edit Profile</h3>
+                    <form id="profileForm">
+                        <input type="text" id="nameInput" placeholder="Full Name">
+                        <input type="email" id="emailInput" placeholder="Email">
+                        <input type="text" id="locationInput" placeholder="Location">
+                        <input type="text" id="educationInput" placeholder="Education (Degree, University, Year)">
+                        <input type="text" id="skillsInput" placeholder="Skills (comma separated)">
+                        <label>Upload Profile Photo:</label>
+                        <input type="file" id="photoInput" accept="image/*">
+                        <label>Upload Resume:</label>
+                        <input type="file" id="resumeInput" accept=".pdf,.doc,.docx">
+                        <button type="button" onclick="updateProfile()">Save Profile</button>
+                    </form>
+                    <div id="resumePreview" style="margin-top:1rem;"></div>
+                </div>
+            </div>
+
+            <div id="resumeBuilder" class="section">
+                <div class="section-title-row">
+                    <h2>Resume Builder</h2>
+                    <button class="section-ai-btn" type="button" onclick="window.careerAssistant && window.careerAssistant.openAndSend('Review my resume and suggest improvements for internships and jobs.')">
+                        Ask AI
+                    </button>
+                </div>
+
+                <div class="resume-builder-grid">
+                    <div class="resume-panel">
+                        <div class="resume-score-card">
+                            <strong>Resume Score</strong>
+                            <div class="resume-score-meter">
+                                <div id="resumeScoreBar" style="width:0%;"></div>
+                            </div>
+                            <small id="resumeScoreText">0% ready</small>
+                            <ul class="resume-tips" id="resumeTips"></ul>
+                        </div>
+
+                        <h3>Build Resume</h3>
+                        <div class="resume-template-options" aria-label="Resume templates">
+                            <button type="button" class="active" data-template="modern" onclick="selectResumeTemplate('modern')">Modern</button>
+                            <button type="button" data-template="classic" onclick="selectResumeTemplate('classic')">Classic</button>
+                            <button type="button" data-template="compact" onclick="selectResumeTemplate('compact')">Compact</button>
+                        </div>
+
+                        <form id="resumeBuilderForm" class="resume-form-grid">
+                            <label>Full Name
+                                <input type="text" id="resumeName" placeholder="Your full name">
+                            </label>
+                            <label>Career Title
+                                <input type="text" id="resumeTitle" placeholder="Frontend Developer / Data Analyst">
+                            </label>
+                            <label>Email
+                                <input type="email" id="resumeEmail" placeholder="you@example.com">
+                            </label>
+                            <label>Phone
+                                <input type="text" id="resumePhone" placeholder="+91 98765 43210">
+                            </label>
+                            <label>Location
+                                <input type="text" id="resumeLocation" placeholder="City, State">
+                            </label>
+                            <label>Portfolio / GitHub
+                                <input type="text" id="resumeLinks" placeholder="GitHub, LinkedIn, portfolio">
+                            </label>
+                            <label class="resume-full">Professional Summary
+                                <textarea id="resumeSummary" placeholder="2-3 lines about your skills, interests, and career goal"></textarea>
+                            </label>
+                            <label class="resume-full">Education
+                                <textarea id="resumeEducation" placeholder="Degree, college, year, CGPA"></textarea>
+                            </label>
+                            <label class="resume-full">Skills
+                                <textarea id="resumeSkills" placeholder="React, Node.js, MongoDB, Java, Python"></textarea>
+                            </label>
+                            <label class="resume-full">Projects
+                                <textarea id="resumeProjects" placeholder="Project name - tech stack - your contribution - result"></textarea>
+                            </label>
+                            <label class="resume-full">Experience / Internship
+                                <textarea id="resumeExperience" placeholder="Role, company, duration, responsibilities"></textarea>
+                            </label>
+                            <label class="resume-full">Certifications & Achievements
+                                <textarea id="resumeCertifications" placeholder="Certificates, hackathons, awards, workshops"></textarea>
+                            </label>
+                        </form>
+
+                        <div class="resume-actions">
+                            <button type="button" class="resume-primary-btn" onclick="saveResumeBuilder()">Save Resume</button>
+                            <button type="button" class="resume-secondary-btn" onclick="prefillResumeFromProfile()">Use Profile Data</button>
+                            <button type="button" class="resume-secondary-btn" onclick="printResume()">Download PDF</button>
+                        </div>
+
+                        <div class="skill-gap-box" id="resumeSkillGapBox">
+                            Add your skills to see missing skills from current jobs and internships.
+                        </div>
+                    </div>
+
+                    <div class="resume-panel">
+                        <h3>Live Preview</h3>
+                        <div id="resumePreviewSheet" class="resume-preview-sheet resume-modern"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="recommendations" class="section">
+                <div class="section-title-row">
+                    <h2>Recommended For You</h2>
+                    <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+                        <button class="section-ai-btn" type="button" onclick="refreshRecommendations()">
+                            Refresh Matches
+                        </button>
+                        <button class="section-ai-btn" type="button" onclick="window.careerAssistant && window.careerAssistant.openAndSend('My skills are ' + ((document.getElementById('skillsInput') && document.getElementById('skillsInput').value) || '').trim() + '. Recommend jobs and internships available in this portal.')">
+                            Ask AI
+                        </button>
+                    </div>
+                </div>
+                <div style="background:#fff;padding:1rem;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1);margin-bottom:1rem;">
+                    <strong>Match Summary</strong>
+                    <p id="recommendationSummary" style="margin-top:0.6rem;color:#475569;">Add your skills in the profile section to see matched jobs and internships.</p>
+                </div>
+                <div id="recommendationCards" class="cards"></div>
+            </div>
+
+            <div id="internships" class="section">
+                <div class="section-title-row">
+                    <h2>Available Internships</h2>
+                    <button class="section-ai-btn" type="button" onclick="window.careerAssistant && window.careerAssistant.openAndSend('Show available internships for ' + ((document.getElementById('skillsInput') && document.getElementById('skillsInput').value) || 'my skills'))">
+                        Ask AI
+                    </button>
+                </div>
+                <div id="filterInputs">
+                    <input type="text" id="skillFilterIntern" placeholder="Filter by Skill">
+                    <button onclick="filterInternships()">Search</button>
+                </div>
+                <div id="internshipCards" class="cards"></div>
+            </div>
+
+            <div id="jobs" class="section">
+                <div class="section-title-row">
+                    <h2>Available Jobs</h2>
+                    <button class="section-ai-btn" type="button" onclick="window.careerAssistant && window.careerAssistant.openAndSend('Show available jobs for ' + ((document.getElementById('skillsInput') && document.getElementById('skillsInput').value) || 'my skills'))">
+                        Ask AI
+                    </button>
+                </div>
+                <div id="filterInputs">
+                    <input type="text" id="skillFilterJob" placeholder="Filter by Skill">
+                    <button onclick="filterJobs()">Search</button>
+                </div>
+                <div id="jobCards" class="cards"></div>
+            </div>
+
+            <div id="favorites" class="section">
+                <div class="section-title-row">
+                    <h2>My Favorites</h2>
+                    <button class="section-ai-btn" type="button" onclick="window.careerAssistant && window.careerAssistant.open()">
+                        Ask AI
+                    </button>
+                </div>
+                <div id="favoriteCards" class="cards"></div>
+            </div>
+
+            <div id="contact" class="section">
+                <div class="section-title-row">
+                    <h2>Contact/Help</h2>
+                    <button class="section-ai-btn" type="button" onclick="window.careerAssistant && window.careerAssistant.openAndSend('How to apply for jobs?')">
+                        Ask AI
+                    </button>
+                </div>
+                <div class="contact-section">
+                    <p>If you are struggling to find internships or jobs, contact us:</p>
+                    <p><strong>Email:</strong> support@campusconnect.com</p>
+                    <p><strong>Phone:</strong> +91-1234567890</p>
+                    <p>Provide your details and we will guide you!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:5000";
+        let internships = [];
+        let jobs = [];
+        let favoritePosts = [];
+        let hasMigratedLocalFavorites = false;
+        let currentProfile = {};
+        let selectedResumeTemplate = "modern";
+        const RESUME_BUILDER_STORAGE_KEY = "student_resume_builder";
+
+        function getStoredUser() {
+            try {
+                return JSON.parse(localStorage.getItem("user") || "null");
+            } catch (error) {
+                console.error("Failed to read logged-in user:", error);
+                return null;
+            }
+        }
+
+        function getLoggedInEmail() {
+            const storedUser = getStoredUser();
+            return storedUser && typeof storedUser.email === "string" ? storedUser.email.trim() : "";
+        }
+
+        function getResumeMimeType(resumeValue) {
+            if (typeof resumeValue !== "string") {
+                return "";
+            }
+
+            const match = /^data:([^;,]+)[;,]/i.exec(resumeValue);
+            return match ? match[1].toLowerCase() : "";
+        }
+
+        function getResumeExtension(mimeType) {
+            const extensions = {
+                "application/pdf": "pdf",
+                "application/msword": "doc",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx"
+            };
+
+            return extensions[mimeType] || "file";
+        }
+
+        function dataUrlToBlob(dataUrl) {
+            if (typeof dataUrl !== "string" || !/^data:/i.test(dataUrl)) {
+                return null;
+            }
+
+            const firstCommaIndex = dataUrl.indexOf(",");
+            if (firstCommaIndex === -1) {
+                return null;
+            }
+
+            const meta = dataUrl.slice(0, firstCommaIndex);
+            const payload = dataUrl.slice(firstCommaIndex + 1);
+            const mimeType = getResumeMimeType(dataUrl) || "application/octet-stream";
+
+            if (/;base64/i.test(meta)) {
+                const binary = atob(payload);
+                const bytes = new Uint8Array(binary.length);
+
+                for (let index = 0; index < binary.length; index += 1) {
+                    bytes[index] = binary.charCodeAt(index);
+                }
+
+                return new Blob([bytes], { type: mimeType });
+            }
+
+            return new Blob([decodeURIComponent(payload)], { type: mimeType });
+        }
+
+        function triggerFileDownload(url, filename) {
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = filename;
+            link.rel = "noopener noreferrer";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        }
+
+        function openResumeFile(resumeValue) {
+            if (typeof resumeValue !== "string" || !resumeValue.trim()) {
+                return;
+            }
+
+            const mimeType = getResumeMimeType(resumeValue);
+            const isPdf = mimeType === "application/pdf" || /\.pdf($|[?#])/i.test(resumeValue);
+
+            if (!/^data:/i.test(resumeValue)) {
+                if (isPdf) {
+                    window.open(resumeValue, "_blank", "noopener");
+                } else {
+                    triggerFileDownload(resumeValue, `resume.${getResumeExtension(mimeType)}`);
+                }
+                return;
+            }
+
+            const fileBlob = dataUrlToBlob(resumeValue);
+            if (!fileBlob) {
+                return;
+            }
+
+            const objectUrl = URL.createObjectURL(fileBlob);
+
+            if (isPdf) {
+                const previewWindow = window.open(objectUrl, "_blank", "noopener");
+
+                if (!previewWindow) {
+                    const link = document.createElement("a");
+                    link.href = objectUrl;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                }
+
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+                return;
+            }
+
+            triggerFileDownload(objectUrl, `resume.${getResumeExtension(mimeType)}`);
+            setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        }
+
+        function renderResumePreview(resumeDataUrl) {
+            const resumePreview = document.getElementById("resumePreview");
+            resumePreview.innerHTML = "";
+
+            if (!resumeDataUrl) {
+                return;
+            }
+
+            const mimeType = getResumeMimeType(resumeDataUrl);
+            const isPdf = mimeType === "application/pdf";
+
+            const link = document.createElement("a");
+            link.href = "#";
+            link.rel = "noopener noreferrer";
+            link.textContent = isPdf ? "View Uploaded Resume" : "Download Uploaded Resume";
+            link.addEventListener("click", event => {
+                event.preventDefault();
+                openResumeFile(resumeDataUrl);
+            });
+
+            resumePreview.appendChild(link);
+
+            if (!isPdf && mimeType) {
+                const note = document.createElement("div");
+                note.style.marginTop = "0.5rem";
+                note.style.fontSize = "0.9rem";
+                note.style.color = "#666";
+                note.textContent = "DOC and DOCX files download instead of opening in the browser.";
+                resumePreview.appendChild(note);
+            }
+        }
+
+        function setProfileForm(profile = {}) {
+            const fallbackPhoto = "https://via.placeholder.com/100";
+
+            document.getElementById("nameInput").value = profile.name || "";
+            document.getElementById("emailInput").value = profile.email || "";
+            document.getElementById("locationInput").value = profile.location || "";
+            document.getElementById("educationInput").value = profile.education || "";
+            document.getElementById("skillsInput").value = profile.skills || "";
+            document.getElementById("profilePhoto").src = profile.photo || fallbackPhoto;
+
+            renderResumePreview(profile.resume);
+            currentProfile = { ...profile };
+            updateProfileStrength(currentProfile);
+            refreshRecommendations();
+            prefillResumeFromProfile(false);
+            renderResumeBuilder();
+        }
+
+        async function loadProfile() {
+            const email = getLoggedInEmail();
+
+            if (!email) {
+                setProfileForm({});
+                return;
+            }
+
+            document.getElementById("emailInput").value = email;
+
+            try {
+                const res = await fetch(API_URL + "/profile/" + encodeURIComponent(email));
+
+                if (!res.ok) {
+                    setProfileForm({
+                        email
+                    });
+                    return;
+                }
+
+                const data = await res.json();
+
+                if (!data.success || !data.profile) {
+                    setProfileForm({
+                        email
+                    });
+                    return;
+                }
+
+                setProfileForm({
+                    ...data.profile,
+                    email
+                });
+            } catch (error) {
+                console.error("Error loading profile:", error);
+                setProfileForm({
+                    email
+                });
+            }
+        }
+
+        function parseSkillList(text) {
+            if (typeof text !== "string") {
+                return [];
+            }
+
+            return text
+                .split(/[,/\n;|]+/)
+                .map(item => item.trim().toLowerCase())
+                .filter(Boolean);
+        }
+
+        function getResumeBuilderData() {
+            return {
+                name: document.getElementById("resumeName").value.trim(),
+                title: document.getElementById("resumeTitle").value.trim(),
+                email: document.getElementById("resumeEmail").value.trim(),
+                phone: document.getElementById("resumePhone").value.trim(),
+                location: document.getElementById("resumeLocation").value.trim(),
+                links: document.getElementById("resumeLinks").value.trim(),
+                summary: document.getElementById("resumeSummary").value.trim(),
+                education: document.getElementById("resumeEducation").value.trim(),
+                skills: document.getElementById("resumeSkills").value.trim(),
+                projects: document.getElementById("resumeProjects").value.trim(),
+                experience: document.getElementById("resumeExperience").value.trim(),
+                certifications: document.getElementById("resumeCertifications").value.trim(),
+                template: selectedResumeTemplate
+            };
+        }
+
+        function setResumeBuilderData(data = {}) {
+            document.getElementById("resumeName").value = data.name || "";
+            document.getElementById("resumeTitle").value = data.title || "";
+            document.getElementById("resumeEmail").value = data.email || "";
+            document.getElementById("resumePhone").value = data.phone || "";
+            document.getElementById("resumeLocation").value = data.location || "";
+            document.getElementById("resumeLinks").value = data.links || "";
+            document.getElementById("resumeSummary").value = data.summary || "";
+            document.getElementById("resumeEducation").value = data.education || "";
+            document.getElementById("resumeSkills").value = data.skills || "";
+            document.getElementById("resumeProjects").value = data.projects || "";
+            document.getElementById("resumeExperience").value = data.experience || "";
+            document.getElementById("resumeCertifications").value = data.certifications || "";
+
+            if (["modern", "classic", "compact"].includes(data.template)) {
+                selectedResumeTemplate = data.template;
+            }
+
+            updateResumeTemplateButtons();
+            renderResumeBuilder();
+        }
+
+        function loadResumeBuilder() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(RESUME_BUILDER_STORAGE_KEY) || "null");
+                if (saved) {
+                    setResumeBuilderData(saved);
+                    return;
+                }
+            } catch (error) {
+                console.error("Failed to load resume builder data:", error);
+            }
+
+            prefillResumeFromProfile(false);
+            renderResumeBuilder();
+        }
+
+        function saveResumeBuilder(showAlert = true) {
+            const data = getResumeBuilderData();
+            localStorage.setItem(RESUME_BUILDER_STORAGE_KEY, JSON.stringify(data));
+            renderResumeBuilder();
+
+            if (showAlert) {
+                alert("Resume saved successfully!");
+            }
+        }
+
+        function prefillResumeFromProfile(overwriteExisting = true) {
+            const existing = getResumeBuilderData();
+            const hasResumeData = Object.entries(existing)
+                .filter(([key]) => key !== "template")
+                .some(([, value]) => value);
+
+            if (hasResumeData && !overwriteExisting) {
+                return;
+            }
+
+            const profile = currentProfile || {};
+            const nextData = {
+                ...existing,
+                name: overwriteExisting || !existing.name ? (profile.name || existing.name) : existing.name,
+                email: overwriteExisting || !existing.email ? (profile.email || existing.email) : existing.email,
+                location: overwriteExisting || !existing.location ? (profile.location || existing.location) : existing.location,
+                education: overwriteExisting || !existing.education ? (profile.education || existing.education) : existing.education,
+                skills: overwriteExisting || !existing.skills ? (profile.skills || existing.skills) : existing.skills
+            };
+
+            setResumeBuilderData(nextData);
+            saveResumeBuilder(false);
+        }
+
+        function escapeHtml(value) {
+            return String(value || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function renderMultilineList(value) {
+            const lines = String(value || "")
+                .split(/\n+/)
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            if (!lines.length) {
+                return "<p>Add details here.</p>";
+            }
+
+            return `<ul>${lines.map(line => `<li>${escapeHtml(line)}</li>`).join("")}</ul>`;
+        }
+
+        function renderSkillPills(value) {
+            const skills = parseSkillList(value);
+
+            if (!skills.length) {
+                return "<p>Add your technical and soft skills.</p>";
+            }
+
+            return `<div class="resume-pill-list">${skills.map(skill => `<span>${escapeHtml(skill)}</span>`).join("")}</div>`;
+        }
+
+        function renderResumeSection(title, html) {
+            return `
+                <div class="resume-section-block">
+                    <h3>${title}</h3>
+                    ${html}
+                </div>
+            `;
+        }
+
+        function calculateResumeScore(data) {
+            const checks = [
+                { key: "name", label: "Add your full name" },
+                { key: "title", label: "Add a career title" },
+                { key: "email", label: "Add email" },
+                { key: "phone", label: "Add phone number" },
+                { key: "summary", label: "Write a short summary" },
+                { key: "education", label: "Add education" },
+                { key: "skills", label: "Add skills" },
+                { key: "projects", label: "Add at least one project" },
+                { key: "experience", label: "Add internship or experience" },
+                { key: "certifications", label: "Add certification or achievement" }
+            ];
+            const completed = checks.filter(check => data[check.key]).length;
+            const missing = checks.filter(check => !data[check.key]).map(check => check.label);
+
+            return {
+                percent: Math.round((completed / checks.length) * 100),
+                missing
+            };
+        }
+
+        function renderResumeScore(data) {
+            const score = calculateResumeScore(data);
+            document.getElementById("resumeScoreBar").style.width = score.percent + "%";
+            document.getElementById("resumeScoreText").innerText = `${score.percent}% ready`;
+            document.getElementById("resumeTips").innerHTML = score.missing
+                .slice(0, 4)
+                .map(item => `<li>${item}</li>`)
+                .join("") || "<li>Your resume is ready for applications.</li>";
+        }
+
+        function getMostRequestedSkills(limit = 8) {
+            const allSkills = [...internships, ...jobs]
+                .flatMap(post => parseSkillList(post.skills || ""));
+            const counts = allSkills.reduce((result, skill) => {
+                result[skill] = (result[skill] || 0) + 1;
+                return result;
+            }, {});
+
+            return Object.entries(counts)
+                .sort((left, right) => right[1] - left[1])
+                .map(([skill]) => skill)
+                .slice(0, limit);
+        }
+
+        function renderResumeSkillGap(data) {
+            const studentSkills = parseSkillList(data.skills);
+            const requestedSkills = getMostRequestedSkills();
+            const missing = requestedSkills.filter(skill =>
+                !studentSkills.some(studentSkill => skillsMatch(studentSkill, skill))
+            );
+            const gapBox = document.getElementById("resumeSkillGapBox");
+
+            if (!requestedSkills.length) {
+                gapBox.innerText = "Current job and internship skills will appear here after portal data loads.";
+                return;
+            }
+
+            if (!studentSkills.length) {
+                gapBox.innerHTML = `<strong>Skill Gap:</strong> Add your skills to compare with trending portal skills: ${requestedSkills.join(", ")}.`;
+                return;
+            }
+
+            if (!missing.length) {
+                gapBox.innerHTML = "<strong>Skill Gap:</strong> Your resume skills match the most common skills in current listings.";
+                return;
+            }
+
+            gapBox.innerHTML = `<strong>Skill Gap:</strong> Consider learning or adding evidence for ${missing.slice(0, 5).join(", ")}.`;
+        }
+
+        function renderResumeBuilder() {
+            const data = getResumeBuilderData();
+            const preview = document.getElementById("resumePreviewSheet");
+            const contactItems = [data.email, data.phone, data.location, data.links]
+                .filter(Boolean)
+                .map(item => `<span>${escapeHtml(item)}</span>`)
+                .join("");
+
+            preview.className = `resume-preview-sheet resume-${selectedResumeTemplate}`;
+
+            const sideSections = [
+                renderResumeSection("Skills", renderSkillPills(data.skills)),
+                renderResumeSection("Education", renderMultilineList(data.education)),
+                renderResumeSection("Certifications", renderMultilineList(data.certifications))
+            ].join("");
+            const mainSections = [
+                renderResumeSection("Summary", `<p>${escapeHtml(data.summary || "Write a focused summary for your target role.")}</p>`),
+                renderResumeSection("Projects", renderMultilineList(data.projects)),
+                renderResumeSection("Experience", renderMultilineList(data.experience))
+            ].join("");
+
+            preview.innerHTML = `
+                <div class="resume-head">
+                    <h1>${escapeHtml(data.name || "Your Name")}</h1>
+                    <p>${escapeHtml(data.title || "Career Title")}</p>
+                    <div class="resume-contact-line">${contactItems || "<span>Email</span><span>Phone</span><span>Location</span>"}</div>
+                </div>
+                <div class="resume-body">
+                    ${selectedResumeTemplate === "modern" ? `<div>${sideSections}</div><div>${mainSections}</div>` : mainSections + sideSections}
+                </div>
+            `;
+
+            renderResumeScore(data);
+            renderResumeSkillGap(data);
+        }
+
+        function selectResumeTemplate(template) {
+            selectedResumeTemplate = template;
+            updateResumeTemplateButtons();
+            saveResumeBuilder(false);
+        }
+
+        function updateResumeTemplateButtons() {
+            document.querySelectorAll(".resume-template-options button").forEach(button => {
+                button.classList.toggle("active", button.dataset.template === selectedResumeTemplate);
+            });
+        }
+
+        function printResume() {
+            saveResumeBuilder(false);
+            window.print();
+        }
+
+        function skillsMatch(studentSkill, postSkill) {
+            if (!studentSkill || !postSkill) {
+                return false;
+            }
+
+            if (studentSkill === postSkill) {
+                return true;
+            }
+
+            if (studentSkill.length < 3 || postSkill.length < 3) {
+                return false;
+            }
+
+            return postSkill.includes(studentSkill) || studentSkill.includes(postSkill);
+        }
+
+        function findMatchedSkills(studentSkills, postSkillsText) {
+            const postSkills = parseSkillList(postSkillsText);
+
+            return studentSkills.filter(skill =>
+                postSkills.some(postSkill => skillsMatch(skill, postSkill))
+            );
+        }
+
+        function generateRecommendationCard(post, type, matchedSkills) {
+            const matchLabel = matchedSkills.length ?
+                `Matched skills: ${matchedSkills.join(", ")}` :
+                "Recommended from currently available opportunities";
+
+            const favBtn = isFavoritePost(post._id) ?
+                `<button style="background:#ff4b5c;" onclick="removeFavorite('${type}','${post._id}')">Remove Favorite</button>` :
+                `<button onclick="addFavorite('${type}','${post._id}')">Add to Favorites</button>`;
+            const applyBtn = `<button onclick="applyPost('${type}','${post._id}')">Apply</button>`;
+            const isNew = post.createdAt ?
+                ((new Date() - new Date(post.createdAt)) / (1000 * 60 * 60 * 24) <= 7) :
+                false;
+            const matchBadge = matchedSkills.length ?
+                '<div class="badge-new">MATCH</div>' :
+                (isNew ? '<div class="badge-new">NEW</div>' : "");
+
+            let paidBadge = "";
+            if (post.paidStatus === "Paid") {
+                paidBadge = '<div class="badge-paid">Paid</div>';
+            } else if (post.paidStatus === "Unpaid") {
+                paidBadge = '<div class="badge-unpaid">Unpaid</div>';
+            }
+
+            return `
+                <div class="card">
+                    <img src="${post.logo || 'https://via.placeholder.com/150'}" alt="Company Logo">
+                    ${matchBadge}
+                    ${paidBadge}
+                    <div class="card-body">
+                        <h3>${post.title || "Untitled"}</h3>
+                        <p><strong>Recommendation:</strong> ${type === "internship" ? "Internship" : "Job"}</p>
+                        <p><strong>Company:</strong> ${post.companyName || "N/A"}</p>
+                        <p><strong>Location:</strong> ${post.location || "N/A"}</p>
+                        <p><strong>Deadline:</strong> ${post.deadline || "N/A"}</p>
+                        <p><strong>Skills:</strong> ${post.skills || "N/A"}</p>
+                        <p><strong>Why this matches:</strong> ${matchLabel}</p>
+                        <p><strong>Salary/Stipend:</strong> ${post.salary || post.paidStatus || "N/A"}</p>
+                        <p>${post.description || ""}</p>
+                        ${favBtn} ${applyBtn}
+                    </div>
+                </div>
+            `;
+        }
+
+        function refreshRecommendations() {
+            const recommendationCards = document.getElementById("recommendationCards");
+            const recommendationSummary = document.getElementById("recommendationSummary");
+            const skillsValue = document.getElementById("skillsInput").value;
+            const studentSkills = parseSkillList(skillsValue);
+            const opportunities = [
+                ...internships.map(post => ({ post, type: "internship" })),
+                ...jobs.map(post => ({ post, type: "job" }))
+            ];
+
+            if (!opportunities.length) {
+                recommendationSummary.innerText = "Available jobs and internships will appear here after the portal data loads.";
+                recommendationCards.innerHTML = "";
+                return;
+            }
+
+            if (!studentSkills.length) {
+                recommendationSummary.innerText = "Add your skills in the profile section to get recommendations based on what is available now.";
+                recommendationCards.innerHTML = "";
+                return;
+            }
+
+            const scoredMatches = opportunities
+                .map(item => {
+                    const matchedSkills = findMatchedSkills(studentSkills, item.post.skills || "");
+
+                    return {
+                        ...item,
+                        matchedSkills,
+                        score: matchedSkills.length
+                    };
+                })
+                .filter(item => item.score > 0)
+                .sort((left, right) => {
+                    if (right.score !== left.score) {
+                        return right.score - left.score;
+                    }
+
+                    return new Date(right.post.createdAt || 0) - new Date(left.post.createdAt || 0);
+                });
+
+            let itemsToShow = scoredMatches.slice(0, 6);
+
+            if (itemsToShow.length) {
+                recommendationSummary.innerText = `Found ${scoredMatches.length} matching opportunities based on your skills. Showing the best available matches first.`;
+            } else {
+                itemsToShow = opportunities
+                    .slice()
+                    .sort((left, right) => new Date(right.post.createdAt || 0) - new Date(left.post.createdAt || 0))
+                    .slice(0, 6)
+                    .map(item => ({
+                        ...item,
+                        matchedSkills: []
+                    }));
+                recommendationSummary.innerText = "No exact skill matches found yet, so here are the latest available jobs and internships. Add more skills for better recommendations.";
+            }
+
+            recommendationCards.innerHTML = itemsToShow
+                .map(item => generateRecommendationCard(item.post, item.type, item.matchedSkills))
+                .join("");
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll(".section").forEach(section => {
+                section.classList.remove("active");
+            });
+
+            document.getElementById(sectionId).classList.add("active");
+
+            if (sectionId === "favorites") {
+                renderCards();
+            }
+
+            if (sectionId === "recommendations") {
+                refreshRecommendations();
+            }
+
+            if (sectionId === "resumeBuilder") {
+                renderResumeBuilder();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("user");
+            alert("Logged out successfully!");
+            window.location.href = "login.html";
+        }
+
+        async function loadPosts() {
+            try {
+                const internRes = await fetch(API_URL + "/internships");
+                if (!internRes.ok) {
+                    throw new Error("Failed to load internships");
+                }
+                internships = await internRes.json();
+
+                const jobRes = await fetch(API_URL + "/jobs");
+                if (!jobRes.ok) {
+                    throw new Error("Failed to load jobs");
+                }
+                jobs = await jobRes.json();
+
+                renderCards();
+            } catch (err) {
+                console.error("Error loading posts:", err);
+                alert("Failed to load internships and jobs. Please refresh the page.");
+            }
+        }
+
+        function renderCards() {
+            const internshipCards = document.getElementById("internshipCards");
+            const jobCards = document.getElementById("jobCards");
+            const favoriteCards = document.getElementById("favoriteCards");
+
+            internshipCards.innerHTML = "";
+            jobCards.innerHTML = "";
+            favoriteCards.innerHTML = "";
+
+            internships.forEach(post => {
+                internshipCards.innerHTML += generateCard(post, "internship");
+            });
+
+            jobs.forEach(post => {
+                jobCards.innerHTML += generateCard(post, "job");
+            });
+
+            if (favoritePosts.length === 0) {
+                favoriteCards.innerHTML = `
+                    <div style="grid-column:1/-1;padding:2rem;text-align:center;color:#666;">
+                        <h3>No favorites yet!</h3>
+                        <p>Save opportunities from Internships or Jobs sections.</p>
+                    </div>
+                `;
+            } else {
+                favoritePosts.forEach(post => {
+                    favoriteCards.innerHTML += generateCard(post, "favorite", true);
+                });
+            }
+
+            loadFavoriteCount();
+            refreshRecommendations();
+            renderResumeBuilder();
+        }
+
+        function getFavoriteType(post, fallbackType) {
+            return post.favoriteType || post.postType || fallbackType;
+        }
+
+        function isFavoritePost(id) {
+            return favoritePosts.some(post => String(post._id) === String(id));
+        }
+
+        function generateCard(post, type, isFavorite = false) {
+            const favoriteType = getFavoriteType(post, type);
+            const alreadyFavorite = isFavorite || isFavoritePost(post._id);
+            const favBtn = alreadyFavorite ?
+                `<button style="background:#ff4b5c;" onclick="removeFavorite('${favoriteType}','${post._id}')">Remove Favorite</button>` :
+                `<button onclick="addFavorite('${type}','${post._id}')">Add to Favorites</button>`;
+
+            const applyBtn = isFavorite ?
+                "" :
+                `<button onclick="applyPost('${type}','${post._id}')">Apply</button>`;
+
+            const isNew = post.createdAt ?
+                ((new Date() - new Date(post.createdAt)) / (1000 * 60 * 60 * 24) <= 7) :
+                false;
+
+            const newBadge = isNew ? '<div class="badge-new">NEW</div>' : "";
+
+            let paidBadge = "";
+            if (post.paidStatus === "Paid") {
+                paidBadge = '<div class="badge-paid">Paid</div>';
+            } else if (post.paidStatus === "Unpaid") {
+                paidBadge = '<div class="badge-unpaid">Unpaid</div>';
+            }
+
+            return `
+                <div class="card">
+                    <img src="${post.logo || 'https://via.placeholder.com/150'}" alt="Company Logo">
+                    ${newBadge}
+                    ${paidBadge}
+                    <div class="card-body">
+                        <h3>${post.title || "Untitled"}</h3>
+                        <p><strong>Company:</strong> ${post.companyName || "N/A"}</p>
+                        <p><strong>Location:</strong> ${post.location || "N/A"}</p>
+                        <p><strong>Deadline:</strong> ${post.deadline || "N/A"}</p>
+                        <p><strong>Skills:</strong> ${post.skills || "N/A"}</p>
+                        <p><strong>Experience:</strong> ${post.experience || "N/A"}</p>
+                        <p><strong>Salary/Stipend:</strong> ${post.salary || post.paidStatus || "N/A"}</p>
+                        <p><strong>Type:</strong> ${post.jobType || "N/A"}, <strong>Mode:</strong> ${post.mode || "N/A"}</p>
+                        <p>${post.description || ""}</p>
+                        ${favBtn} ${applyBtn}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function applyPost(type, id) {
+            const email = document.getElementById("emailInput").value;
+            const name = document.getElementById("nameInput").value;
+            const contact = "";
+
+            if (!email || !name) {
+                alert("Please enter your email and name in profile first!");
+                return;
+            }
+
+            try {
+                const res = await fetch(API_URL + "/apply", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email,
+                        name,
+                        contact,
+                        type,
+                        postId: id
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert(data.message || "Applied successfully!");
+                    console.log("Application saved:", data);
+                } else {
+                    alert("Application failed: " + (data.message || "Unknown error"));
+                }
+            } catch (err) {
+                console.error("Apply error:", err);
+                alert("Error applying. Please try again.");
+            }
+        }
+
+        function readLocalFavorites() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem("favorites") || "[]");
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (error) {
+                console.error("Failed to read local favorites:", error);
+                return [];
+            }
+        }
+
+        function findPostTypeById(id) {
+            if (internships.some(post => String(post._id) === String(id))) {
+                return "internship";
+            }
+
+            if (jobs.some(post => String(post._id) === String(id))) {
+                return "job";
+            }
+
+            return "";
+        }
+
+        async function migrateLocalFavorites(email) {
+            if (hasMigratedLocalFavorites) {
+                return;
+            }
+
+            hasMigratedLocalFavorites = true;
+            const localFavorites = readLocalFavorites();
+
+            if (!localFavorites.length) {
+                return;
+            }
+
+            for (const post of localFavorites) {
+                const postId = post && post._id ? String(post._id) : "";
+                const type = postId ? findPostTypeById(postId) : "";
+
+                if (!type) {
+                    continue;
+                }
+
+                await fetch(API_URL + "/favorites", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email,
+                        type,
+                        postId
+                    })
+                });
+            }
+
+            localStorage.removeItem("favorites");
+        }
+
+        async function loadFavorites() {
+            const email = getLoggedInEmail();
+
+            if (!email) {
+                favoritePosts = [];
+                renderCards();
+                return;
+            }
+
+            try {
+                await migrateLocalFavorites(email);
+
+                const res = await fetch(API_URL + "/favorites/" + encodeURIComponent(email));
+
+                if (!res.ok) {
+                    throw new Error("Failed to load favorites");
+                }
+
+                const data = await res.json();
+                favoritePosts = Array.isArray(data.favorites) ? data.favorites : [];
+                renderCards();
+            } catch (error) {
+                console.error("Load favorites error:", error);
+                favoritePosts = [];
+                renderCards();
+            }
+        }
+
+        async function addFavorite(type, id) {
+            const email = getLoggedInEmail();
+            const posts = type === "internship" ? internships : jobs;
+            const post = posts.find(item => String(item._id) === String(id));
+
+            if (!email) {
+                alert("Please login first!");
+                return;
+            }
+
+            if (!post) {
+                return;
+            }
+
+            try {
+                const res = await fetch(API_URL + "/favorites", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email,
+                        type,
+                        postId: id
+                    })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    alert(data.message || "Failed to save favorite");
+                    return;
+                }
+
+                favoritePosts = Array.isArray(data.favorites) ? data.favorites : favoritePosts;
+                renderCards();
+            } catch (error) {
+                console.error("Add favorite error:", error);
+                alert("Error saving favorite. Please try again.");
+            }
+        }
+
+        async function removeFavorite(type, id) {
+            const email = getLoggedInEmail();
+
+            if (!email) {
+                alert("Please login first!");
+                return;
+            }
+
+            try {
+                const res = await fetch(
+                    API_URL + "/favorites/" + encodeURIComponent(email) + "/" + encodeURIComponent(type) + "/" + encodeURIComponent(id), {
+                        method: "DELETE"
+                    }
+                );
+
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    alert(data.message || "Failed to remove favorite");
+                    return;
+                }
+
+                favoritePosts = Array.isArray(data.favorites) ? data.favorites : favoritePosts.filter(post => String(post._id) !== String(id));
+                renderCards();
+            } catch (error) {
+                console.error("Remove favorite error:", error);
+                alert("Error removing favorite. Please try again.");
+            }
+        }
+
+        function loadFavoriteCount() {
+            document.getElementById("favoriteCount").innerText = `${favoritePosts.length} Saved opportunities`;
+        }
+
+        async function updateProfile() {
+            const name = document.getElementById("nameInput").value.trim();
+            const email = document.getElementById("emailInput").value.trim();
+            const location = document.getElementById("locationInput").value.trim();
+            const education = document.getElementById("educationInput").value.trim();
+            const skills = document.getElementById("skillsInput").value.trim();
+
+            const existingProfile = currentProfile || {};
+
+            let photo = existingProfile.photo || null;
+            const photoInput = document.getElementById("photoInput");
+            if (photoInput.files && photoInput.files[0]) {
+                photo = await toBase64(photoInput.files[0]);
+                document.getElementById("profilePhoto").src = photo;
+            }
+
+            let resume = existingProfile.resume || null;
+            const resumeInput = document.getElementById("resumeInput");
+            if (resumeInput.files && resumeInput.files[0]) {
+                resume = await toBase64(resumeInput.files[0]);
+            }
+
+            renderResumePreview(resume);
+
+            const profileData = {
+                name,
+                email,
+                location,
+                education,
+                skills,
+                photo,
+                resume
+            };
+
+            updateProfileStrength(profileData);
+
+            try {
+                const res = await fetch(API_URL + "/profile", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(profileData)
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    currentProfile = {
+                        ...(data.profile || profileData),
+                        email
+                    };
+                    setProfileForm(currentProfile);
+                    alert(data.message || "Profile saved successfully!");
+                } else {
+                    alert(data.message || "Error saving profile");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Error saving profile");
+            }
+        }
+
+        function updateProfileStrength(profile) {
+            let count = 0;
+
+            if (profile.name) count++;
+            if (profile.email) count++;
+            if (profile.location) count++;
+            if (profile.education) count++;
+            if (profile.skills) count++;
+            if (profile.photo) count++;
+            if (profile.resume) count++;
+
+            const percent = Math.round((count / 7) * 100);
+            document.getElementById("profileProgress").style.width = percent + "%";
+            document.getElementById("profileProgressText").innerText = `${count}/7 fields (${percent}%)`;
+        }
+
+        function toBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        function filterInternships() {
+            const skill = document.getElementById("skillFilterIntern").value.toLowerCase();
+            const internshipCards = document.getElementById("internshipCards");
+
+            internshipCards.innerHTML = "";
+
+            const filtered = internships.filter(post =>
+                (post.skills || "").toLowerCase().includes(skill)
+            );
+
+            filtered.forEach(post => {
+                internshipCards.innerHTML += generateCard(post, "internship");
+            });
+        }
+
+        function filterJobs() {
+            const skill = document.getElementById("skillFilterJob").value.toLowerCase();
+            const jobCards = document.getElementById("jobCards");
+
+            jobCards.innerHTML = "";
+
+            const filtered = jobs.filter(post =>
+                (post.skills || "").toLowerCase().includes(skill)
+            );
+
+            filtered.forEach(post => {
+                jobCards.innerHTML += generateCard(post, "job");
+            });
+        }
+
+        loadProfile();
+        loadResumeBuilder();
+        loadPosts().then(loadFavorites);
+        document.getElementById("skillsInput").addEventListener("input", refreshRecommendations);
+        document.getElementById("resumeBuilderForm").addEventListener("input", () => {
+            saveResumeBuilder(false);
+        });
+    </script>
+
+    <button class="career-chat-launcher" id="careerChatLauncher" type="button" aria-label="Open assistant">
+        AI
+    </button>
+
+    <section class="career-chat-window" id="careerChatWindow" aria-label="Career assistant">
+        <div class="career-chat-header">
+            <div class="career-chat-header-top">
+                <div class="career-chat-title-block">
+                    <h3>Career Assistant</h3>
+                    <p>Job roles, aptitude, interviews, resume tips, and portal help</p>
+                </div>
+                <div class="career-chat-header-actions">
+                    <button id="careerChatClear" type="button">Clear</button>
+                    <button id="careerChatClose" type="button">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="career-chat-smart-actions" id="careerChatActions"></div>
+        <div class="career-chat-messages" id="careerChatMessages"></div>
+
+        <form class="career-chat-input" id="careerChatForm">
+            <input id="careerChatInput" type="text" placeholder="Ask about skills, aptitude, resume, interviews, or FAQs" autocomplete="off">
+            <button type="submit">Send</button>
+        </form>
+    </section>
+
+    <script src="chatbot-widget.js"></script>
+</body>
+
+</html>

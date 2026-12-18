@@ -1,0 +1,12 @@
+flowchart TD
+  A[Login page submits username password and role] --> B[POST /login]
+  B --> C{Admin credentials match environment?}
+  C -->|Yes| D[Return admin user object; no JWT]
+  C -->|No| E[Find User by username]
+  E --> F{Password hash matches?}
+  F -->|No| G[Return invalid credentials]
+  F -->|Yes| H[Return user data and update login metadata]
+  D --> I[Frontend stores user data in localStorage]
+  H --> I
+  I --> J[Frontend routes by role]
+  J -. API routes do not enforce role authorization consistently .-> K[Protected operations remain exposed]

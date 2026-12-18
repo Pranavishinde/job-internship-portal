@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> InterConnect -cLogin/Signup</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #001f4d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 350px;
+            text-align: center;
+        }
+        
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+        
+        button {
+            width: 100%;
+            padding: 10px;
+            background: blue;
+            color: white;
+            border: none;
+        }
+        
+        .form {
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        span {
+            color: blue;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>InterConnect</h2>
+
+        <!-- LOGIN -->
+        <form id="loginForm" class="form active">
+            <input type="text" id="loginUsername" placeholder="Username" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+
+            <select id="loginRole" required>
+                <option value="">Select Role</option>
+                <option value="student">Student</option>
+                <option value="company">Company</option>
+                <option value="admin">Admin</option>
+            </select>
+
+            <button type="submit">Login</button>
+
+            <p>Don't have account? <span id="showSignup">Signup</span></p>
+        </form>
+
+        <!-- SIGNUP -->
+        <form id="signupForm" class="form">
+            <input type="text" id="signupUsername" placeholder="Username" required>
+            <input type="email" id="signupEmail" placeholder="Email" required>
+            <input type="password" id="signupPassword" placeholder="Password" required>
+            <input type="password" id="signupConfirm" placeholder="Confirm Password" required>
+
+            <select id="signupRole" required>
+                <option value="">Select Role</option>
+                <option value="student">Student</option>
+                <option value="company">Company</option>
+            </select>
+
+            <button type="submit">Signup</button>
+
+            <p>Already have account? <span id="showLogin">Login</span></p>
+        </form>
+
+    </div>
+
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const signupForm = document.getElementById("signupForm");
+        const loginUsername = document.getElementById("loginUsername");
+        const loginPassword = document.getElementById("loginPassword");
+        const loginRole = document.getElementById("loginRole");
+
+        document.getElementById("showSignup").onclick = () => {
+            loginForm.classList.remove("active");
+            signupForm.classList.add("active");
+        };
+
+        document.getElementById("showLogin").onclick = () => {
+            signupForm.classList.remove("active");
+            loginForm.classList.add("active");
+        };
+
+        loginRole.addEventListener("change", () => {
+            if (loginRole.value === "admin") {
+                loginUsername.value = "admin";
+                loginUsername.placeholder = "Admin username";
+                loginPassword.placeholder = "Admin password: admin123";
+            } else {
+                if (loginUsername.value === "admin") loginUsername.value = "";
+                loginUsername.placeholder = "Username";
+                loginPassword.placeholder = "Password";
+            }
+        });
+
+        // ================= SIGNUP =================
+        signupForm.addEventListener("submit", async(e) => {
+            e.preventDefault();
+
+            const username = document.getElementById("signupUsername").value.trim();
+            const email = document.getElementById("signupEmail").value.trim();
+            const password = document.getElementById("signupPassword").value;
+            const confirm = document.getElementById("signupConfirm").value;
+            const role = document.getElementById("signupRole").value;
+
+            if (password !== confirm) {
+                alert("Passwords do not match");
+                return;
+            }
+
+            try {
+                const res = await fetch("http://localhost:5000/signup", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username,
+                        email,
+                        password,
+                        role
+                    })
+                });
+
+                const data = await res.json();
+                alert(data.message);
+
+                if (res.ok) {
+                    signupForm.reset();
+                    signupForm.classList.remove("active");
+                    loginForm.classList.add("active");
+                }
+
+            } catch (err) {
+                console.log(err);
+                alert("Server error");
+            }
+        });
+
+        // ================= LOGIN =================
+        loginForm.addEventListener("submit", async(e) => {
+            e.preventDefault();
+
+            const username = loginUsername.value.trim();
+            const password = loginPassword.value;
+            const role = loginRole.value;
+
+            try {
+                const res = await fetch("http://localhost:5000/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username,
+                        password,
+                        role
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    localStorage.setItem("user", JSON.stringify(data.user));
+                    alert("Login successful");
+
+                    // ðŸ”¥ UPDATED REDIRECT LOGIC
+                    if (data.user.role === "admin") {
+                        window.location.href = "admin.html";
+                    } else if (data.user.role === "student") {
+                        window.location.href = "student.html";
+                    } else {
+                        window.location.href = "company.html";
+                    }
+
+                } else {
+                    alert(data.message);
+                }
+
+            } catch (err) {
+                console.log(err);
+                alert("Server error");
+            }
+        });
+    </script>
+
+</body>
+
+</html>

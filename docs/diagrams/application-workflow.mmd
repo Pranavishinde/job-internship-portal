@@ -1,0 +1,9 @@
+flowchart TD
+  Student[Student dashboard] --> Browse[Load job and internship listings]
+  Browse --> Choose{Select opportunity}
+  Choose -->|Job| Apply[POST /apply with post ID and type]
+  Choose -->|Internship| Apply
+  Apply --> Lookup[Backend loads matching listing]
+  Lookup --> Save[Save Application with student/company emails]
+  Save --> Company[Company dashboard loads applications by email]
+  Save --> Admin[Admin application list]

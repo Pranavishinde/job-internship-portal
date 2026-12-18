@@ -1,0 +1,79 @@
+<button class="chat-launcher" type="button" (click)="toggleChat()">
+  AI
+</button>
+
+<section class="chat-window" *ngIf="isOpen">
+  <header class="chat-header">
+    <div>
+      <h3>Career Assistant</h3>
+      <p>Jobs, aptitude, interviews, resumes, and FAQs</p>
+    </div>
+
+    <div class="chat-header-actions">
+      <button type="button" (click)="clearChat()">Clear</button>
+      <button type="button" (click)="toggleChat()">Close</button>
+    </div>
+  </header>
+
+  <div class="chat-quick-actions">
+    <button
+      type="button"
+      *ngFor="let action of quickActions"
+      (click)="handleQuickAction(action)"
+    >
+      {{ action }}
+    </button>
+  </div>
+
+  <div class="chat-messages">
+    <div class="chat-row" *ngFor="let message of messages" [class.user]="message.sender === 'user'">
+      <div class="chat-avatar">{{ message.sender === 'bot' ? 'BOT' : 'YOU' }}</div>
+
+      <div class="chat-bubble-wrap">
+        <div class="chat-bubble">
+          <p>{{ message.text }}</p>
+
+          <div class="question-card" *ngIf="message.question">
+            <span class="question-label">Aptitude MCQ</span>
+            <h4>{{ message.question.question }}</h4>
+
+            <div class="option-list">
+              <button
+                type="button"
+                *ngFor="let option of message.question.options; let optionIndex = index"
+                [disabled]="message.question.answered"
+                [class.selected]="message.question.selectedIndex === optionIndex"
+                (click)="submitAptitudeAnswer(message, optionIndex)"
+              >
+                {{ getOptionLabel(optionIndex) }}. {{ option }}
+              </button>
+            </div>
+          </div>
+
+          <div class="chip-list" *ngIf="message.quickReplies?.length">
+            <button
+              type="button"
+              *ngFor="let chip of message.quickReplies"
+              (click)="handleQuickAction(chip)"
+            >
+              {{ chip }}
+            </button>
+          </div>
+        </div>
+
+        <span class="chat-time">{{ message.time }}</span>
+      </div>
+    </div>
+  </div>
+
+  <form class="chat-input" (ngSubmit)="sendMessage()">
+    <input
+      type="text"
+      name="userInput"
+      [(ngModel)]="userInput"
+      placeholder="Ask about skills, aptitude, interviews, resumes, or FAQs"
+      autocomplete="off"
+    />
+    <button type="submit">Send</button>
+  </form>
+</section>
